@@ -1,0 +1,29 @@
+
+# FVM Version Cache
+.fvm/
+# Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+*.iml
+
+# iOS
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+*.ipa
+upload-keystore.jks
+android/key.properties
+
+# Secrets
+.env
+.env.*
+.env.json
+coverage/
+
+# Flutter / Pub
+pubspec.lock.bak
+.pub-cache/
