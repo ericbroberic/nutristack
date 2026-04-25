@@ -1,0 +1,22 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="_shared.css"></head>
+<body>
+<div class="card">
+  <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:12px;">
+    <div class="col"><div class="swatch" style="height:56px; background:var(--ok)"></div><div class="chip-label">OK · success</div><div class="chip-hex">#4E8561</div></div>
+    <div class="col"><div class="swatch" style="height:56px; background:var(--warn)"></div><div class="chip-label">Warn · low OCR conf</div><div class="chip-hex">#D9A441</div></div>
+    <div class="col"><div class="swatch" style="height:56px; background:var(--err)"></div><div class="chip-label">Error · destructive</div><div class="chip-hex">#B14B3B</div></div>
+    <div class="col"><div class="swatch" style="height:56px; background:var(--info)"></div><div class="chip-label">Info</div><div class="chip-hex">#4A7AA8</div></div>
+  </div>
+  <div style="margin-top:16px; display:grid; grid-template-columns: repeat(2, 1fr); gap:10px;">
+    <div class="row" style="gap:10px; padding:10px 12px; background:var(--paper-50); border-radius:var(--r-md); box-shadow:var(--inner-hairline)">
+      <div style="width:10px; height:10px; border-radius:50%; background:var(--warn)"></div>
+      <div style="font-family:var(--font-ui); font-size:13px; color:var(--fg-2)">Added sugars · low confidence</div>
+    </div>
+    <div class="row" style="gap:10px; padding:10px 12px; background:var(--paper-50); border-radius:var(--r-md); box-shadow:var(--inner-hairline)">
+      <div style="width:10px; height:10px; border-radius:50%; background:var(--ok)"></div>
+      <div style="font-family:var(--font-ui); font-size:13px; color:var(--fg-2)">Saved to your foods</div>
+    </div>
+  </div>
+</div>
+</body></html>

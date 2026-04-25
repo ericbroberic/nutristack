@@ -1,0 +1,49 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="_shared.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<style>
+  .field { display:flex; flex-direction:column; gap:6px; font-family: var(--font-ui); }
+  .field label { font-size: 12px; font-weight: 600; color: var(--fg-2); letter-spacing: 0.04em; text-transform: uppercase; }
+  .input { font-family: var(--font-ui); font-size: 15px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-sm); color: var(--fg-1); box-shadow: var(--inner-hairline); }
+  .input:focus { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-color: var(--moss-500); }
+  .input.error { border-color: var(--err); }
+  .input-wrap { position:relative; }
+  .input-wrap .ph { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--fg-3); font-size:18px; }
+  .input.with-icon { padding-left:38px; }
+  .hint { font-size:12px; color:var(--fg-3); }
+  .hint.err { color: var(--err); }
+  .suffix { position:absolute; right:12px; top:50%; transform:translateY(-50%); font-family:var(--font-mono); color:var(--fg-3); font-size:13px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px">
+    <div class="field">
+      <label>Name</label>
+      <input class="input" value="Ground turkey, 93/7" />
+    </div>
+    <div class="field">
+      <label>Search</label>
+      <div class="input-wrap">
+        <i class="ph ph-magnifying-glass"></i>
+        <input class="input with-icon" placeholder="Search foods by name or brand" />
+      </div>
+    </div>
+    <div class="field">
+      <label>Serving size</label>
+      <div class="input-wrap">
+        <input class="input" value="113" />
+        <span class="suffix">g</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>Added sugars</label>
+      <div class="input-wrap">
+        <input class="input error" value="4.5" />
+        <span class="suffix">g</span>
+      </div>
+      <span class="hint err">Low OCR confidence. Check the label.</span>
+    </div>
+  </div>
+</div>
+</body></html>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 56" width="280" height="56">
+  
+  <g transform="translate(4,6)">
+    <path d="M22 2 C 10 6, 2 18, 2 30 C 2 38, 8 44, 16 44 C 28 44, 42 32, 42 14 C 42 8, 38 4, 32 4 C 28 4, 25 2, 22 2 Z" fill="#2F5B41"></path>
+    <path d="M22 2 C 14 14, 10 26, 10 40" fill="none" stroke="#FBF8F3" stroke-width="1.75" stroke-linecap="round"></path>
+    
+    <path d="M16 22 L 30 18" fill="none" stroke="#E07A2D" stroke-width="2" stroke-linecap="round"></path>
+  </g>
+  
+  <text x="60" y="38" font-family="Fraunces, Iowan Old Style, Palatino, Georgia, serif" font-size="30" font-weight="500" fill="#1C2A22" letter-spacing="-0.5">NutriStack</text>
+</svg>

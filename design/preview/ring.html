@@ -1,0 +1,33 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="_shared.css"></head>
+<body>
+<div class="card">
+<svg width="660" height="260" viewBox="0 0 660 260">
+  <!-- Single ring; segments = each macro's share of consumed kcal.
+       Protein 132g·4 = 528; Carbs 186g·4 = 744; Fats 58g·9 = 522. Total 1,794 / 2,200 target.
+       circumference = 2πr at r=96 → ≈ 603.2 -->
+  <g transform="translate(140,130)">
+    <circle r="96" fill="none" stroke="#EBE4D4" stroke-width="18"/>
+    <g transform="rotate(-90)">
+      <circle r="96" fill="none" stroke="#C0573B" stroke-width="18"
+              stroke-dasharray="144.8 458.4" stroke-dashoffset="0"/>
+      <circle r="96" fill="none" stroke="#D9A441" stroke-width="18"
+              stroke-dasharray="204.0 399.2" stroke-dashoffset="-144.8"/>
+      <circle r="96" fill="none" stroke="#6C8A6A" stroke-width="18"
+              stroke-dasharray="143.2 460.0" stroke-dashoffset="-348.8"/>
+    </g>
+    <text text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="34" font-weight="500" fill="#1C2A22" y="4">1,794</text>
+    <text text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="10" fill="#6B7A70" y="22" letter-spacing="1.2">KCAL · 82% OF 2,200</text>
+  </g>
+  <g transform="translate(300,40)" font-family="Inter Tight, sans-serif" font-size="13">
+    <text y="0" font-size="10.5" fill="#6B7A70" letter-spacing="1.8" font-weight="600">MACRO SHARE OF CONSUMED KCAL</text>
+    <g transform="translate(0,22)"><rect width="10" height="10" rx="2" fill="#C0573B"/><text x="18" y="10" fill="#3B4A40">Protein · 528 kcal · 29%</text></g>
+    <g transform="translate(0,50)"><rect width="10" height="10" rx="2" fill="#D9A441"/><text x="18" y="10" fill="#3B4A40">Carbs · 744 kcal · 41%</text></g>
+    <g transform="translate(0,78)"><rect width="10" height="10" rx="2" fill="#6C8A6A"/><text x="18" y="10" fill="#3B4A40">Fats · 522 kcal · 29%</text></g>
+    <g transform="translate(0,106)"><rect width="10" height="10" rx="2" fill="#EBE4D4"/><text x="18" y="10" fill="#6B7A70">Remaining to target · 406 kcal</text></g>
+    <text y="150" font-size="11" fill="#6B7A70">Segments use 4/4/9 kcal-per-gram and butt end-to-end.</text>
+    <text y="166" font-size="11" fill="#6B7A70">When consumed &gt; target, segments scale to fit the ring.</text>
+  </g>
+</svg>
+</div>
+</body></html>

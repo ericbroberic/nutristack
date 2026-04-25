@@ -1,0 +1,42 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="_shared.css">
+<style>
+  .panel { background:#FFFFFF; border: 2px solid var(--ink-900); border-radius: 4px; padding: 14px 16px; font-family: var(--font-ui); color: var(--ink-900); width: 260px; }
+  .panel h1 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin: 0; letter-spacing:-0.01em; }
+  .panel .bigrule { border-top: 8px solid var(--ink-900); margin: 6px 0; }
+  .panel .rule    { border-top: 2px solid var(--ink-900); margin: 4px 0; }
+  .panel .hair    { border-top: 1px solid var(--paper-300); margin: 3px 0; }
+  .panel .row { display:flex; justify-content:space-between; font-size: 13px; }
+  .panel .row b { font-weight:700; }
+  .panel .indent { padding-left: 14px; color: var(--ink-700); }
+  .panel .serving { font-size:12px; color:var(--ink-700); }
+  .panel .cal { display:flex; justify-content:space-between; align-items:baseline; }
+  .panel .cal .num { font-family: var(--font-display); font-weight:700; font-size: 28px; }
+</style>
+</head>
+<body>
+<div class="card" style="display:flex; gap:24px; align-items:flex-start">
+  <div class="panel">
+    <h1>Nutrition Facts</h1>
+    <div class="serving">1 patty (113 g)</div>
+    <div class="bigrule"></div>
+    <div class="cal"><span style="font-weight:700">Calories</span><span class="num">170</span></div>
+    <div class="rule"></div>
+    <div class="row"><b>Total Fat 8g</b><span>10%</span></div>
+    <div class="hair"></div>
+    <div class="row indent"><span>Saturated Fat 2g</span><span>10%</span></div>
+    <div class="hair"></div>
+    <div class="row"><b>Sodium 75mg</b><span>3%</span></div>
+    <div class="hair"></div>
+    <div class="row"><b>Total Carbohydrate 0g</b><span>0%</span></div>
+    <div class="hair"></div>
+    <div class="row"><b>Protein 22g</b><span>44%</span></div>
+  </div>
+  <div style="flex:1">
+    <div style="font-family:var(--font-ui); font-size:13px; color:var(--fg-2); line-height:1.5">
+      The Food detail screen quotes the printed FDA label: 2 px ink border, 8 px bold top rule, 2 px rule under calories, 1 px hairlines elsewhere. Fraunces for the title, Inter Tight for rows, black-on-cream throughout. This is the one place pure high-contrast type is acceptable — the reference is a printed artifact.
+    </div>
+    <div class="chip-label" style="margin-top:12px">Nutrition Facts panel · quoted directly</div>
+  </div>
+</div>
+</body></html>

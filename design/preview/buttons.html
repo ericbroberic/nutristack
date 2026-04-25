@@ -1,0 +1,36 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="_shared.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css">
+<style>
+  .btn { font-family: var(--font-ui); font-weight: 600; font-size: 15px; border: 0; border-radius: var(--r-pill); padding: 12px 20px; cursor: pointer; display:inline-flex; align-items:center; gap:8px; transition: transform 120ms var(--ease-standard), background 120ms; }
+  .btn-primary { background: var(--moss-700); color: var(--fg-on-brand); box-shadow: var(--shadow-2); }
+  .btn-primary:hover { background: var(--moss-900); }
+  .btn-ember { background: var(--ember-500); color: #fff; box-shadow: var(--shadow-fab); }
+  .btn-ghost { background: transparent; color: var(--moss-700); }
+  .btn-ghost:hover { background: var(--moss-50); }
+  .btn-secondary { background: var(--surface); color: var(--fg-1); box-shadow: var(--inner-hairline); border:1px solid var(--border-strong); }
+  .btn-destructive { background: transparent; color: var(--err); border: 1px solid var(--err); }
+  .btn-sm { font-size:13px; padding: 8px 14px; }
+  .btn:disabled { opacity:0.4; box-shadow:none; cursor:not-allowed; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div style="display:flex; flex-wrap:wrap; gap:10px 10px; align-items:center">
+    <button class="btn btn-primary"><i class="ph-bold ph-plus"></i>Add food</button>
+    <button class="btn btn-ember"><i class="ph ph-camera"></i>Scan a label</button>
+    <button class="btn btn-secondary">Enter manually</button>
+    <button class="btn btn-ghost">Skip</button>
+    <button class="btn btn-destructive"><i class="ph ph-trash"></i>Delete</button>
+    <button class="btn btn-primary" disabled>Disabled</button>
+  </div>
+  <div style="margin-top:14px; display:flex; gap:10px; align-items:center">
+    <button class="btn btn-primary btn-sm">Save</button>
+    <button class="btn btn-secondary btn-sm">Cancel</button>
+    <button class="btn btn-ghost btn-sm"><i class="ph ph-pencil-simple"></i>Edit</button>
+    <div style="flex:1"></div>
+    <div style="width:56px; height:56px; border-radius:50%; background:var(--ember-500); box-shadow:var(--shadow-fab); display:flex; align-items:center; justify-content:center; color:#fff; font-size:24px"><i class="ph ph-camera"></i></div>
+  </div>
+</div>
+</body></html>

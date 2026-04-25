@@ -1,0 +1,324 @@
+/* NutriStack Design System — Colors & Type
+ * ---------------------------------------------------------------
+ * A warm, paper-leaning palette rooted in a deep forest green,
+ * paired with an editorial serif display + geometric sans UI face.
+ * ---------------------------------------------------------------
+ */
+
+/* -------- Fonts -------- */
+/* Fraunces: editorial serif for display + data-as-typography moments.
+   Inter Tight: neutral geometric sans for UI.
+   JetBrains Mono: for numerics on nutrition labels, debug states.
+   Loaded from Google Fonts; swap to local .woff2 in fonts/ for prod. */
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap");
+
+:root {
+  /* ========================================================== */
+  /*  COLOR — raw palette                                        */
+  /* ========================================================== */
+
+  /* Paper — the background system. Warm off-whites, not cool grays.
+     The app reads like a nutrition journal, not an OS settings panel. */
+  --paper-50:  #FBF8F3;   /* app background — warm cream */
+  --paper-100: #F5F0E6;   /* elevated cards, inactive tabs */
+  --paper-200: #EBE4D4;   /* divider tones, disabled states */
+  --paper-300: #D9CFB8;   /* strong borders, hairline accents */
+
+  /* Ink — the text + chrome system. Never pure black. */
+  --ink-900: #1C2A22;     /* primary text — near-black green */
+  --ink-700: #3B4A40;     /* secondary text */
+  --ink-500: #6B7A70;     /* tertiary / meta */
+  --ink-300: #A6B0A8;     /* hint text, placeholders */
+
+  /* Moss — the primary brand. A deep, grounded forest green.
+     Reads as "plant-forward / vital" without lime-juice connotations. */
+  --moss-900: #1F3A2B;
+  --moss-700: #2F5B41;    /* primary brand hue */
+  --moss-500: #4E8561;
+  --moss-300: #9BBBA4;
+  --moss-100: #D9E6DC;
+  --moss-50:  #ECF2EE;
+
+  /* Ember — the accent. Used SPARINGLY for scan / capture / FAB.
+     Feels like a warm-lamp signal against the cool moss. */
+  --ember-700: #B85A1C;
+  --ember-500: #E07A2D;   /* accent */
+  --ember-300: #F2B279;
+  --ember-100: #FBE4CC;
+
+  /* Semantic — diet-aware data colors for the rings + macro chips.
+     Tuned to sit on cream without vibrating. */
+  --macro-protein: #C0573B;  /* terracotta */
+  --macro-carbs:   #D9A441;  /* wheat / amber */
+  --macro-fats:    #6C8A6A;  /* sage */
+  --macro-fiber:   #8A6FAE;  /* muted plum, for the secondary ring */
+
+  /* Status */
+  --ok:    #4E8561;
+  --warn:  #D9A441;
+  --err:   #B14B3B;
+  --info:  #4A7AA8;
+
+  /* ========================================================== */
+  /*  COLOR — semantic role tokens (preferred usage)             */
+  /* ========================================================== */
+
+  --bg:            var(--paper-50);
+  --bg-elevated:   var(--paper-100);
+  --bg-sunken:     #F2EDE2;
+  --bg-inverse:    var(--ink-900);
+
+  --surface:       #FFFFFF;          /* true-white card on paper-50 */
+  --surface-muted: var(--paper-100);
+
+  --fg-1:          var(--ink-900);   /* primary text */
+  --fg-2:          var(--ink-700);   /* secondary text */
+  --fg-3:          var(--ink-500);   /* tertiary / captions */
+  --fg-4:          var(--ink-300);   /* hint / placeholder */
+  --fg-on-brand:   #F8F4EC;          /* text on moss-700 */
+  --fg-on-ember:   #FFFFFF;
+
+  --border:        var(--paper-200);
+  --border-strong: var(--paper-300);
+  --border-brand:  var(--moss-700);
+
+  --brand:         var(--moss-700);
+  --brand-hover:   var(--moss-900);
+  --brand-soft:    var(--moss-100);
+
+  --accent:        var(--ember-500);
+  --accent-hover:  var(--ember-700);
+  --accent-soft:   var(--ember-100);
+
+  --focus-ring:    var(--moss-500);
+
+  /* ========================================================== */
+  /*  TYPE — families                                            */
+  /* ========================================================== */
+
+  --font-display:  "Fraunces", "Iowan Old Style", "Palatino", Georgia, serif;
+  --font-ui:       "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-mono:     "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* ========================================================== */
+  /*  TYPE — scale (mobile-first, 4px grid)                      */
+  /* ========================================================== */
+
+  --fs-display: 40px;   --lh-display: 1.05;
+  --fs-h1:      30px;   --lh-h1:      1.15;
+  --fs-h2:      22px;   --lh-h2:      1.25;
+  --fs-h3:      18px;   --lh-h3:      1.3;
+  --fs-body:    16px;   --lh-body:    1.45;
+  --fs-body-sm: 14px;   --lh-body-sm: 1.4;
+  --fs-caption: 12px;   --lh-caption: 1.35;
+  --fs-micro:   11px;   --lh-micro:   1.3;
+
+  --fs-metric-xl: 48px; /* for big dashboard numbers, mono */
+  --fs-metric-l:  28px;
+  --fs-metric-m:  20px;
+
+  /* ========================================================== */
+  /*  SPACING — 4pt grid                                         */
+  /* ========================================================== */
+  --s-0: 0;
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-7: 32px;
+  --s-8: 40px;
+  --s-9: 56px;
+  --s-10: 72px;
+
+  /* ========================================================== */
+  /*  RADII                                                      */
+  /* ========================================================== */
+  --r-xs: 4px;
+  --r-sm: 8px;
+  --r-md: 12px;     /* default card */
+  --r-lg: 18px;     /* hero cards, rings container */
+  --r-xl: 28px;     /* bottom sheets */
+  --r-pill: 999px;
+
+  /* ========================================================== */
+  /*  SHADOWS — soft, warm, never pure-black                     */
+  /* ========================================================== */
+  --shadow-1: 0 1px 0 rgba(28, 42, 34, 0.04), 0 1px 2px rgba(28, 42, 34, 0.05);
+  --shadow-2: 0 1px 0 rgba(28, 42, 34, 0.04), 0 2px 6px rgba(28, 42, 34, 0.06);
+  --shadow-3: 0 6px 16px -4px rgba(28, 42, 34, 0.12), 0 2px 4px rgba(28, 42, 34, 0.04);
+  --shadow-4: 0 18px 40px -12px rgba(28, 42, 34, 0.22), 0 4px 8px rgba(28, 42, 34, 0.06);
+  --shadow-fab: 0 10px 24px -6px rgba(184, 90, 28, 0.45), 0 4px 10px rgba(28, 42, 34, 0.1);
+
+  /* Inner hairline used on cards + inputs for a paper-embossed feel */
+  --inner-hairline: inset 0 0 0 1px rgba(28, 42, 34, 0.06);
+
+  /* ========================================================== */
+  /*  MOTION                                                     */
+  /* ========================================================== */
+  --ease-standard: cubic-bezier(0.2, 0.0, 0.0, 1.0);
+  --ease-emphasized: cubic-bezier(0.2, 0.0, 0.0, 1.2);
+  --dur-fast: 120ms;
+  --dur-base: 220ms;
+  --dur-slow: 360ms;
+}
+
+/* ============================================================= */
+/*  SEMANTIC ELEMENT DEFAULTS                                     */
+/*  Apply this stylesheet globally; these give every UI a sane   */
+/*  baseline before any component styles land.                    */
+/* ============================================================= */
+
+html, body {
+  background: var(--bg);
+  color: var(--fg-1);
+  font-family: var(--font-ui);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.display, .ns-display {
+  font-family: var(--font-display);
+  font-size: var(--fs-display);
+  line-height: var(--lh-display);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-variation-settings: "opsz" 144, "SOFT" 30;
+}
+
+h1, .h1 {
+  font-family: var(--font-display);
+  font-size: var(--fs-h1);
+  line-height: var(--lh-h1);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  font-variation-settings: "opsz" 72;
+  color: var(--fg-1);
+  margin: 0;
+}
+
+h2, .h2 {
+  font-family: var(--font-ui);
+  font-size: var(--fs-h2);
+  line-height: var(--lh-h2);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--fg-1);
+  margin: 0;
+}
+
+h3, .h3 {
+  font-family: var(--font-ui);
+  font-size: var(--fs-h3);
+  line-height: var(--lh-h3);
+  font-weight: 600;
+  color: var(--fg-1);
+  margin: 0;
+}
+
+p, .body {
+  font-family: var(--font-ui);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--fg-2);
+  margin: 0;
+}
+
+.body-sm {
+  font-size: var(--fs-body-sm);
+  line-height: var(--lh-body-sm);
+  color: var(--fg-2);
+}
+
+.caption, small {
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  color: var(--fg-3);
+  letter-spacing: 0.01em;
+}
+
+.eyebrow {
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  line-height: var(--lh-micro);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+
+.metric {
+  font-family: var(--font-mono);
+  font-feature-settings: "tnum" 1, "zero" 1;
+  font-weight: 500;
+  color: var(--fg-1);
+}
+.metric-xl { font-size: var(--fs-metric-xl); line-height: 1; letter-spacing: -0.02em; }
+.metric-l  { font-size: var(--fs-metric-l);  line-height: 1.1; }
+.metric-m  { font-size: var(--fs-metric-m);  line-height: 1.2; }
+
+code, pre, .mono {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--r-xs);
+}
+
+/* ============================================================= */
+/*  DARK MODE — a nighttime journal, not a tonal inversion.       */
+/*  Paper becomes charred oak; moss lifts for contrast; ember     */
+/*  warms. Apply with `.dark` class or [data-theme="dark"].       */
+/* ============================================================= */
+.dark, [data-theme="dark"] {
+  --paper-50:  #141916;
+  --paper-100: #1C2320;
+  --paper-200: #242C28;
+  --paper-300: #323B36;
+
+  --ink-900:  #F2EEE3;
+  --ink-700:  #C4C8BF;
+  --ink-500:  #8A8F87;
+  --ink-300:  #5A5F58;
+
+  --moss-900: #D9E6DC;
+  --moss-700: #8BB79A;
+  --moss-500: #6DA083;
+  --moss-300: #3E6B52;
+  --moss-100: #243129;
+  --moss-50:  #1A2320;
+
+  --ember-700: #F2B279;
+  --ember-500: #E89358;
+  --ember-300: #B56E30;
+  --ember-100: #33231A;
+
+  --macro-protein: #E37C5E;
+  --macro-carbs:   #E8BA5B;
+  --macro-fats:    #8CA98A;
+  --macro-fiber:   #AD94CF;
+
+  --bg:          var(--paper-50);
+  --bg-elevated: var(--paper-100);
+  --surface:     #1F2622;
+  --surface-muted: var(--paper-100);
+  --fg-1: var(--ink-900); --fg-2: var(--ink-700);
+  --fg-3: var(--ink-500); --fg-4: var(--ink-300);
+  --fg-on-brand: #0F1411;
+  --border: var(--paper-200); --border-strong: var(--paper-300);
+  --brand: var(--moss-700); --brand-hover: var(--moss-500); --brand-soft: var(--moss-100);
+
+  --shadow-1: 0 1px 2px rgba(0,0,0,0.45);
+  --shadow-2: 0 2px 8px rgba(0,0,0,0.45);
+  --shadow-3: 0 8px 20px -4px rgba(0,0,0,0.55);
+  --shadow-4: 0 24px 48px -14px rgba(0,0,0,0.7);
+  --shadow-fab: 0 10px 24px -6px rgba(232,147,88,0.45), 0 4px 10px rgba(0,0,0,0.4);
+  --inner-hairline: inset 0 0 0 1px rgba(255,255,255,0.05);
+}

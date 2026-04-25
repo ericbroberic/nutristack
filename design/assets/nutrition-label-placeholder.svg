@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" width="200" height="260" fill="none" stroke="#3B4A40" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  
+  <rect x="10" y="10" width="180" height="240" rx="4" fill="#FBF8F3"></rect>
+  <text x="22" y="38" font-family="Fraunces, serif" font-size="20" font-weight="700" fill="#1C2A22" stroke="none">Nutrition Facts</text>
+  <line x1="22" y1="48" x2="178" y2="48" stroke="#1C2A22" stroke-width="8"></line>
+  <text x="22" y="64" font-family="Inter Tight, sans-serif" font-size="10" fill="#3B4A40" stroke="none">Serving size 1 cup (240 g)</text>
+  <line x1="22" y1="72" x2="178" y2="72" stroke="#1C2A22" stroke-width="2"></line>
+
+  
+  <g font-family="Inter Tight, sans-serif" font-size="10" fill="#3B4A40" stroke="none">
+    <text x="22" y="88">Calories</text>
+    <text x="165" y="88" text-anchor="end" font-weight="700" fill="#1C2A22">—</text>
+    <line x1="22" y1="96" x2="178" y2="96" stroke="#D9CFB8" stroke-width="1"></line>
+    <text x="22" y="112">Total Fat</text>
+    <text x="165" y="112" text-anchor="end">—</text>
+    <line x1="22" y1="120" x2="178" y2="120" stroke="#D9CFB8"></line>
+    <text x="22" y="136">Sodium</text>
+    <text x="165" y="136" text-anchor="end">—</text>
+    <line x1="22" y1="144" x2="178" y2="144" stroke="#D9CFB8"></line>
+    <text x="22" y="160">Total Carbohydrate</text>
+    <text x="165" y="160" text-anchor="end">—</text>
+    <line x1="22" y1="168" x2="178" y2="168" stroke="#D9CFB8"></line>
+    <text x="22" y="184">Protein</text>
+    <text x="165" y="184" text-anchor="end">—</text>
+  </g>
+
+  
+  <rect x="22" y="200" width="156" height="36" rx="8" fill="none" stroke="#A6B0A8" stroke-dasharray="4 4"></rect>
+  <text x="100" y="223" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="11" fill="#6B7A70" stroke="none">Scan a label to fill</text>
+</svg>
