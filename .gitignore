@@ -20,10 +20,11 @@ android/key.properties
 
 # Secrets
 .env
-.env.*
 .env.json
 coverage/
 
 # Flutter / Pub
 pubspec.lock.bak
 .pub-cache/
+
+.idea
