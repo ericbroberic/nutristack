@@ -34,10 +34,7 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: |
-          flutter build web --release \
-            --dart-define=SUPABASE_URL=https://stub.supabase.co \
-            --dart-define=SUPABASE_ANON_KEY=stub
+      - run: flutter build web --release
 
   android-build:
     needs: analyze-test
@@ -54,10 +51,7 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: |
-          flutter build apk --debug \
-            --dart-define=SUPABASE_URL=https://stub.supabase.co \
-            --dart-define=SUPABASE_ANON_KEY=stub
+      - run: flutter build apk --debug
 
   ios-build:
     needs: analyze-test
@@ -70,7 +64,4 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: |
-          flutter build ios --no-codesign --debug \
-            --dart-define=SUPABASE_URL=https://stub.supabase.co \
-            --dart-define=SUPABASE_ANON_KEY=stub
+      - run: flutter build ios --no-codesign --debug

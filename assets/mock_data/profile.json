@@ -1,0 +1,12 @@
+{
+  "id": 1,
+  "auth_uid": "00000000-0000-0000-0000-000000000001",
+  "google_sub": "mock-google-sub",
+  "email": "demo@nutristack.app",
+  "display_name": "Demo User",
+  "first_name": "Demo",
+  "last_name": "User",
+  "locale": "en",
+  "avatar_url": null,
+  "created_at": "2026-04-26T00:00:00.000Z"
+}

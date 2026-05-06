@@ -4,18 +4,18 @@
 > **Visual reference:** `design/ui_kits/mobile/` — React prototype defining exact layout, spacing, typography, colors, and component structure.
 > **Design tokens:** `design/colors_and_type.css` and `design/ui_kits/mobile/components/primitives.jsx` (NS light/dark palettes)
 
+> **Backend status:** v1 has no real backend. Domain entities are seeded from JSON fixtures under `assets/mock_data/` and held in memory by repositories. A future phase swaps the mock data layer for an AWS-hosted backend. Out of scope for v1.
+
 ---
 
 ## Phase 0 — Project Bootstrap & Infrastructure
 
-**Goal:** Runnable Flutter project with CI, Supabase connection, and the design system translated into Dart.
+**Goal:** Runnable Flutter project with CI and the design system translated into Dart.
 
 ### 0.1 Flutter project initialization
 - Create Flutter project targeting iOS + Android.
 - Set minimum SDK versions (iOS 15+, Android API 26+).
 - Configure `pubspec.yaml` with initial dependencies:
-  - `supabase_flutter` — auth + Postgres client
-  - `google_sign_in` — Google OAuth
   - `camera` — live camera preview
   - `google_mlkit_text_recognition` — on-device OCR
   - `flutter_riverpod` or `provider` — state management
@@ -31,61 +31,42 @@ Translate the design tokens from `colors_and_type.css` and `primitives.jsx` into
 - **Dark mode:** Full dark palette from `NS_DARK` (charred-oak paper, lifted moss, warmed ember).
 - Bundle font files (`.ttf`/`.otf`) from Google Fonts rather than CDN loading.
 
-### 0.3 Supabase project setup
-- Create Supabase project.
-- Configure Google as an OAuth provider in Supabase Auth.
-- Store Supabase URL and anon key in environment config (not hardcoded).
+### 0.3 Mock data layer
+- Repositories (auth, profile, future foods/meals/plans/logs) hold data in memory.
+- Seed fixtures live in `assets/mock_data/*.json` and are read via `rootBundle` on first access, then cached.
+- A future AWS phase swaps these repositories' implementations without changing their public surface.
 
 ### 0.4 CI / Dev tooling
 - Set up linting (`flutter_lints`), formatting, and pre-commit checks.
 - Add a basic CI pipeline (build + test on push).
 
-**Deliverable:** App launches, shows a blank screen with correct theme, connects to Supabase.
+**Deliverable:** App launches, shows a blank screen with correct theme, loads seed mock data.
 
 ---
 
-## Phase 1 — Database Schema & Authentication
+## Phase 1 — Auth scaffolding & seed data
 
-**Goal:** User can sign in with Google, sees their profile created, and all tables exist with RLS enforced.
+**Goal:** User taps "Continue", a `MockSession` is produced, and the app lands on the empty Dashboard. `ProfileRepository` returns the seeded profile + user settings.
 
-### 1.1 Database migration — core tables
-Create Postgres tables per spec Section 2.3 and 4.4:
+### 1.1 Domain models and seed fixtures
+The two Phase 1 entities — `Profile` and `UserSettings` — load from JSON fixtures under `assets/mock_data/`. No database, no migrations, no RLS. The full logical schema (foods, meals, meal_plans, meal_plan_slots, daily_logs, log_entries) is documented in `design/uploads/spec.md` §4.4 as the future shape; v1 only mocks `profiles` and `user_settings`. Each model has a `fromJson` factory that maps the seeded JSON one-to-one.
 
-| Table | Key columns | Notes |
-|---|---|---|
-| `profiles` | `id` (bigserial PK), `auth_uid` (UUID, unique), `google_sub`, `email`, `display_name`, `avatar_url`, `created_at` | App-side user record. Created via trigger on `auth.users` insert. |
-| `user_settings` | `id`, `user_id` (FK unique), `daily_target_calories`, `daily_target_protein_g`, `daily_target_carbs_g`, `daily_target_fats_g`, `daily_target_fiber_g`, `daily_target_sodium_mg`, `daily_target_cholesterol_mg`, `created_at`, `updated_at` | One-to-one with profiles. Default targets seeded on user creation. |
-| `foods` | `id`, `user_id`, `name`, `brand`, `serving_size_amount`, `serving_size_unit`, `description`, `servings_per_container`, 13 macro fields, 8 micro fields, `source` (enum: scan_label/manual), `ocr_confidence`, `created_at`, `updated_at` | All nutrition fields nullable except calories, total_fat_g, total_carbs_g, protein_g, sodium_mg. |
-| `meals` | `id`, `user_id`, `name`, `notes`, `created_at`, `updated_at` | |
-| `meal_components` | `id`, `meal_id` (FK), `food_id` (FK), `serving_multiplier`, `position` | Ordered list within meal. |
-| `meal_plans` | `id`, `user_id`, `name`, `schedule_type` (enum: recurring_weekly/date_range), `active_days` (int bitmask), `start_date`, `end_date`, `is_default`, `created_at`, `updated_at` | |
-| `meal_plan_slots` | `id`, `meal_plan_id` (FK), `label`, `hour`, `minute`, `target_type` (enum: meal/food), `meal_id`, `food_id`, `serving_multiplier`, `position` | |
-| `daily_logs` | `id`, `user_id`, `date`, `created_at` | One row per user per date. |
-| `log_entries` | `id`, `log_id` (FK), `target_type` (enum: meal/food), `target_id`, `serving_multiplier`, `consumed_at`, `source` (enum: planned/adhoc), `nutrition_snapshot` (JSONB) | Snapshot is immutable — historical accuracy. |
+### 1.2 Mock auth flow
+- Single "Continue" button → `AuthRepository.signIn()` returns a fixed `MockSession` after a 250ms delay (so `SigningIn` is observably visible).
+- Auth state stream (`Stream<MockSession?>`) emits the session on sign-in and `null` on sign-out.
+- `AuthController` state machine: `Idle → SigningIn → SignedIn(MockSession) | AuthFailed(message)`.
+- Sign-out clears the in-memory session.
 
-### 1.2 Row-level security
-- Uniform RLS policy on every user-owned table: `user_id = (SELECT id FROM profiles WHERE auth_uid = auth.uid())`.
-- Child tables (`meal_components`, `meal_plan_slots`, `log_entries`) secured via parent's `user_id` join.
-
-### 1.3 Database trigger
-- `on auth.users INSERT` → create `profiles` row + default `user_settings` row.
-
-### 1.4 Google Sign-In flow
-- Implement `google_sign_in` → obtain ID token → `supabase.auth.signInWithIdToken()`.
-- Handle first-sign-in (trigger creates profile) and re-login (session restored).
-- Sign-out clears local session.
-- Account deletion cascades across all user-scoped tables (App Store compliance).
-
-### 1.5 Sign-In screen (UI)
+### 1.3 Sign-In screen (UI)
 Match the `SignIn.jsx` layout exactly:
 - Centered vertically: moss-700 rounded-square (r=22) containing logo mark SVG (60×60).
 - Below: "NutriStack" in Fraunces display (34px, weight 500, `opsz` 144, -0.02em tracking).
 - Below: tagline "Scan a nutrition label. Build a meal. See your day." in Inter Tight 15px, ink-700, centered, max-width 260.
-- Bottom: pill-shaped "Continue with Google" button — surface background, ink-900 text, paper-300 border, hairline shadow. Google G SVG inline (18×18). Inter Tight 15px weight 600.
+- Bottom: pill-shaped "Continue" button — surface background, ink-900 text, paper-300 border, hairline shadow. Inter Tight 15px weight 600.
 - Below button: privacy notice in 11.5px ink-500.
 - Full-screen paper-50 background. Theme-aware via `NS.tok()`.
 
-**Deliverable:** User taps "Continue with Google," authenticates, arrives at an empty Dashboard. Sign-out works. Profile + settings rows exist in Supabase.
+**Deliverable:** User taps "Continue", arrives at the empty Dashboard. Sign-out returns to the sign-in screen. The seeded profile + settings are returned by `ProfileRepository`.
 
 ---
 
@@ -93,10 +74,9 @@ Match the `SignIn.jsx` layout exactly:
 
 **Goal:** User can create, view, search, and edit Foods manually. This establishes the base data tier before scanning.
 
-### 2.1 Supabase data layer for Foods
-- Dart model class `Food` mapping all columns from the `foods` table.
-- Repository with CRUD operations via `supabase_flutter` client.
-- Queries scoped by authenticated user (RLS enforced server-side, but client filters for UX).
+### 2.1 Foods data layer
+- Dart model class `Food` matching the logical schema in `design/uploads/spec.md` §4.4.
+- Repository with in-memory CRUD operations against a seeded list in `assets/mock_data/foods.json`. Real persistence lands in the future AWS phase.
 
 ### 2.2 Foods list screen
 Match `FoodsList.jsx` exactly:
@@ -188,10 +168,10 @@ Match `ReviewForm` in `Scanner.jsx`:
 
 **Goal:** User can compose Foods into reusable Meals with serving multipliers and live-updating totals.
 
-### 4.1 Supabase data layer for Meals
+### 4.1 Meals data layer
 - Dart model classes `Meal` and `MealComponent`.
-- Fetch meal with components joined (ordered by `position`).
-- CRUD operations. Components managed as an ordered list.
+- Repository fetches a meal with its components in `position` order from the in-memory store.
+- In-memory CRUD; components managed as an ordered list. Real persistence in the future AWS phase.
 
 ### 4.2 Meals list screen
 Match `MealsList` in `MealBuilder.jsx`:
@@ -218,7 +198,7 @@ Match `MealBuilder` in `MealBuilder.jsx`:
   - Live-updating as components and multipliers change.
 - **Computed totals logic (spec Section 5.1):** `meal_total(f) = Σ (component.serving_multiplier × component.food.f)` for each nutrition field. Nullable fields contribute 0.
 
-**Deliverable:** User can create and edit meals, adjust serving multipliers, see live totals, save to Supabase.
+**Deliverable:** User can create and edit meals, adjust serving multipliers, see live totals, save to the in-memory store.
 
 ---
 
@@ -226,9 +206,9 @@ Match `MealBuilder` in `MealBuilder.jsx`:
 
 **Goal:** User can create recurring-weekly or date-ranged plans, assign meals/foods to time slots.
 
-### 5.1 Supabase data layer for Plans
+### 5.1 Plans data layer
 - Dart model classes `MealPlan` and `MealPlanSlot`.
-- Query active plan(s) for a given date (resolve conflicts per spec: date-range wins over recurring, most-recently-edited wins within type).
+- Resolve active plan(s) for a given date in the in-memory store (date-range wins over recurring; most-recently-edited wins within type).
 
 ### 5.2 Plans list screen
 Match `PlansList.jsx`:
@@ -274,9 +254,9 @@ Per spec Section 3.2:
 
 **Goal:** The "Today" view shows progress, planned slots, check-off, and ad-hoc entry.
 
-### 6.1 Supabase data layer for Logs
+### 6.1 Logs data layer
 - Dart model classes `DailyLog` and `LogEntry`.
-- Get-or-create daily log for a given date.
+- Get-or-create daily log for a given date in the in-memory store.
 - When creating a log for a date with an active plan, pre-populate entries from plan slots with `source: planned`.
 
 ### 6.2 Dashboard screen
@@ -363,19 +343,14 @@ Match `BottomTabs.jsx`:
 ### 8.1 User settings screen
 - Daily nutrition targets: calories, protein (g), carbs (g), fats (g), fiber (g), sodium (mg), cholesterol (mg).
 - Theme toggle (light/dark).
-- All changes persisted to `user_settings` in Supabase.
+- All changes mutate the in-memory `UserSettings` for the session. Real persistence lands with the AWS backend.
 
 ### 8.2 Account deletion
 - Settings action that cascades delete across all user-scoped tables.
 - Confirmation dialog: "Delete your account? All your foods, meals, plans, and logs will be permanently removed."
 - Hard requirement for App Store / Play Store compliance.
 
-### 8.3 Connectivity handling
-Per spec Section 4.5:
-- Supabase calls that fail due to connectivity surface a clear inline message and a retry affordance.
-- No offline mode in v1.
-
-### 8.4 Motion & interaction polish
+### 8.3 Motion & interaction polish
 - **Standard ease:** `cubic-bezier(0.2, 0, 0, 1)` for transitions.
 - **Durations:** 120ms micro-taps, 220ms sheet/modal entry, 360ms scan-success.
 - **Press states:** `scale(0.98)` + darken fill by one step on primary buttons.
@@ -383,7 +358,7 @@ Per spec Section 4.5:
 - **Disabled:** 40% opacity, no shadow, no pointer.
 - **Skeleton loaders:** Soft shimmer on paper-100 for loading states.
 
-### 8.5 Empty states
+### 8.4 Empty states
 Match the spec's tone:
 - Foods tab: "No foods yet. Scan a label to add one."
 - Meals tab: "No meals yet. Create one to get started."

@@ -9,13 +9,13 @@
 > - [`design/assets/logo-mark.svg`](../design/assets/logo-mark.svg) — square app mark used by sign-in + splash
 > - [`design/preview/*.html`](../design/preview/) — visual reference for tokens
 
-**Goal of Phase 0:** A runnable Flutter project that launches on iOS, Android, **and a dev-only web build**, shows a blank screen rendered with the NS design tokens, can read its Supabase URL/anon key from an environment config, is gated by `flutter analyze` + `flutter test` in CI, and ships signed iOS / Android release artifacts to TestFlight / Play Console **internal track** on every merge to `main`.
+**Goal of Phase 0:** A runnable Flutter project that launches on iOS, Android, **and a dev-only web build**, shows a blank screen rendered with the NS design tokens, is gated by `flutter analyze` + `flutter test` in CI, and ships signed iOS / Android release artifacts to TestFlight / Play Console **internal track** on every merge to `main`. v1 has no real backend — domain entities are seeded from JSON fixtures and held in memory; a future phase swaps in an AWS-hosted backend.
 
 This phase ships **no product features** — every later phase depends on the foundation laid here being clean.
 
 ### Why a web target?
 
-Primary development happens on **WSL2 (Ubuntu) on Windows**. The iOS Simulator is macOS-only, and the Android emulator on WSL2 is fragile (nested-virt + GPU passthrough). The Flutter web target gives the developer a one-command local run loop in a Windows-side Chrome browser — same Dart code, same theme, same Supabase client. Web is **never published** and is **not** a v1 product surface; treat it as a dev tool only.
+Primary development happens on **WSL2 (Ubuntu) on Windows**. The iOS Simulator is macOS-only, and the Android emulator on WSL2 is fragile (nested-virt + GPU passthrough). The Flutter web target gives the developer a one-command local run loop in a Windows-side Chrome browser — same Dart code, same theme. Web is **never published** and is **not** a v1 product surface; treat it as a dev tool only.
 
 Plugins that don't support web (`camera`, `google_mlkit_text_recognition`) are listed as dependencies but unused in Phase 0, so the web build will compile. Phase 3+ must guard any direct imports with `kIsWeb` and provide a stub or "unavailable on web" UI — that constraint is documented here so it's not a surprise later.
 
@@ -30,7 +30,6 @@ Run these checks first; do not proceed until each one passes.
 | Flutter on PATH | `flutter --version` | Flutter ≥ 3.24, Dart ≥ 3.5 |
 | iOS toolchain | `flutter doctor` | "iOS toolchain" all-green on macOS host (skip on Linux dev box; CI handles iOS build) |
 | Android toolchain | `flutter doctor` | Android SDK 34, build-tools, cmdline-tools all green |
-| Supabase CLI | `supabase --version` | ≥ 1.150. Install via `brew install supabase/tap/supabase` or the equivalent on the dev host. |
 | Git remote | `git remote -v` | Origin set (CI needs a remote to push status to) |
 | Working tree clean | `git status` | No uncommitted changes other than `PLAN.md` and the `plans/` dir |
 
@@ -53,18 +52,15 @@ nutristack/
 ├─ pubspec.yaml                 # deps locked
 ├─ pubspec.lock
 ├─ lib/
-│  ├─ main.dart                 # entry: load env, init Supabase, runApp
-│  ├─ app.dart                  # MaterialApp.router shell
-│  ├─ env.dart                  # const-from-dart-define wrapper
-│  ├─ theme/
-│  │  ├─ ns_colors.dart         # raw palette: NS_LIGHT, NS_DARK
-│  │  ├─ ns_typography.dart     # TextTheme using Fraunces/Inter Tight/JetBrains Mono
-│  │  ├─ ns_spacing.dart        # s1..s10 + radii constants
-│  │  ├─ ns_shadows.dart        # BoxShadow lists for shadow-1..4 + FAB
-│  │  ├─ ns_theme.dart          # ThemeData light + dark, exposes NSTheme.of(context)
-│  │  └─ ns_tokens.dart         # ThemeExtension<NSTokens> — semantic color access
-│  └─ data/
-│     └─ supabase_client.dart   # initSupabase() + global accessor
+│  ├─ main.dart                 # entry: runApp(ProviderScope)
+│  ├─ app.dart                  # MaterialApp shell
+│  └─ theme/
+│     ├─ ns_colors.dart         # raw palette: NS_LIGHT, NS_DARK
+│     ├─ ns_typography.dart     # TextTheme using Fraunces/Inter Tight/JetBrains Mono
+│     ├─ ns_spacing.dart        # s1..s10 + radii constants
+│     ├─ ns_shadows.dart        # BoxShadow lists for shadow-1..4 + FAB
+│     ├─ ns_theme.dart          # ThemeData light + dark, exposes NSTheme.of(context)
+│     └─ ns_tokens.dart         # ThemeExtension<NSTokens> — semantic color access
 ├─ assets/
 │  ├─ logo/
 │  │  └─ logo-mark.svg          # copied from design/assets
@@ -80,10 +76,7 @@ nutristack/
 ├─ ios/                          # generated, then patched (Info.plist, Podfile)
 ├─ android/                      # generated, then patched (build.gradle, manifest)
 ├─ web/                          # generated; index.html + manifest.json patched for paper-50 background
-├─ design/                       # untouched
-└─ supabase/
-   ├─ config.toml                # `supabase init` output
-   └─ .gitignore                 # ignore local DB volumes
+└─ design/                       # untouched
 ```
 
 Anything not listed must not be created in Phase 0. No screens, no models, no repository code.
@@ -109,7 +102,7 @@ flutter create \
 
 Then:
 - Inspect the new tree. If any of `design/`, `PLAN.md`, `plans/` were touched, restore from `git`. They must remain unchanged.
-- **Append** Flutter's standard ignores to `.gitignore` (do not overwrite if one exists). Add explicit lines for `.env`, `.env.*`, `.fvm/flutter_sdk`, and `coverage/`.
+- **Append** Flutter's standard ignores to `.gitignore` (do not overwrite if one exists). Add explicit lines for `.fvm/flutter_sdk` and `coverage/`.
 - Commit: `chore(bootstrap): flutter create scaffold`.
 
 ### Step 2 — Pin the Flutter version
@@ -141,12 +134,6 @@ dependencies:
     sdk: flutter
   cupertino_icons: ^1.0.8
 
-  # Backend
-  supabase_flutter: ^2.5.0
-
-  # Auth
-  google_sign_in: ^6.2.1
-
   # State + routing
   flutter_riverpod: ^2.5.1
   go_router: ^14.2.0
@@ -175,6 +162,7 @@ flutter:
 
   assets:
     - assets/logo/
+    - assets/mock_data/
 
   fonts:
     - family: Fraunces
@@ -349,46 +337,22 @@ class NSTheme {
 
 ### Step 6 — Wire `main.dart` and `app.dart`
 
-`lib/env.dart`:
-
-```dart
-abstract final class Env {
-  static const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
-  static const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
-
-  static void assertConfigured() {
-    assert(supabaseUrl.isNotEmpty, 'SUPABASE_URL not provided');
-    assert(supabaseAnonKey.isNotEmpty, 'SUPABASE_ANON_KEY not provided');
-  }
-}
-```
-
-Reason for `--dart-define` over `flutter_dotenv`: secrets stay out of the git tree and out of the bundled assets; CI passes them as build args; local dev uses `--dart-define-from-file=.env.json` (which is `.gitignore`d). No third-party package required.
-
-`lib/data/supabase_client.dart`:
-
-```dart
-Future<void> initSupabase() async {
-  await Supabase.initialize(
-    url: Env.supabaseUrl,
-    anonKey: Env.supabaseAnonKey,
-    debug: kDebugMode,
-  );
-}
-
-SupabaseClient get supabase => Supabase.instance.client;
-```
+v1 has no real backend, no env-driven config, and no async init. `main()` is a one-liner.
 
 `lib/main.dart`:
 
 ```dart
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  Env.assertConfigured();
-  await initSupabase();
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'app.dart';
+
+void main() {
   runApp(const ProviderScope(child: NutriStackApp()));
 }
 ```
+
+When the AWS phase introduces an env-driven config, that change will reintroduce an `env.dart` and any required `WidgetsFlutterBinding.ensureInitialized()` setup at that time.
 
 `lib/app.dart` — minimal `MaterialApp` (no `MaterialApp.router` yet; routing arrives in Phase 7). Phase 0's UI is one screen:
 
@@ -422,40 +386,7 @@ class _BootstrapHome extends StatelessWidget {
 }
 ```
 
-This satisfies the deliverable: "App launches, shows a blank screen with correct theme, connects to Supabase."
-
-### Step 7 — Supabase project setup
-
-This step has both a **cloud** action (manual, performed by the developer in the Supabase dashboard) and a **local** action (committed to the repo).
-
-#### 7a. Create the cloud project
-
-Performed manually by the human:
-
-1. Create a Supabase project named `nutristack` in the desired region.
-2. **Authentication → Providers → Google:** enable. Configure OAuth client ID + secret from a Google Cloud project. Note the Supabase callback URL (`https://<project-ref>.supabase.co/auth/v1/callback`) — Google's OAuth client must list it as an authorized redirect URI.
-3. Copy `URL` and `anon` key from `Project Settings → API`. Service-role key stays out of the mobile app forever.
-
-Document the project ref in the PR description but **do not commit it**.
-
-#### 7b. Local Supabase config
-
-Run `supabase init` at the repo root. This creates `supabase/config.toml`. Commit it. Add `supabase/.gitignore` to ignore local DB volumes (`*.db`, `volumes/`).
-
-The local Supabase stack is not started in Phase 0 — Phase 1 will run migrations against it. Phase 0 only ensures the directory and config exist so future migrations have a home.
-
-#### 7c. Environment file template
-
-Create `.env.json.example` (committed):
-
-```json
-{
-  "SUPABASE_URL": "https://your-project-ref.supabase.co",
-  "SUPABASE_ANON_KEY": "eyJ..."
-}
-```
-
-Add `.env.json` to `.gitignore`. Document in the PR / CONTRIBUTING note that local dev runs `flutter run --dart-define-from-file=.env.json`.
+This satisfies the deliverable: "App launches, shows a blank screen with correct theme, loads seed mock data."
 
 ### Step 7.5 — WSL local dev loop (web target)
 
@@ -497,8 +428,7 @@ set -euo pipefail
 exec flutter run \
   -d web-server \
   --web-port=8080 \
-  --web-hostname=0.0.0.0 \
-  --dart-define-from-file=.env.json
+  --web-hostname=0.0.0.0
 ```
 
 This is the canonical WSL inner-loop command. The CI pipeline never invokes it — the script is purely for human ergonomics.
@@ -550,9 +480,9 @@ defaultConfig {
 flutter pub get
 flutter analyze
 flutter test
-flutter build web --dart-define-from-file=.env.json
-flutter build apk --debug --dart-define-from-file=.env.json
-flutter build ios --no-codesign --dart-define-from-file=.env.json     # macOS only — skip on WSL
+flutter build web
+flutter build apk --debug
+flutter build ios --no-codesign --debug     # macOS only — skip on WSL
 ```
 
 All commands available on the developer's host must succeed before Step 9. iOS will be exercised in CI on a `macos-14` runner; the WSL developer is not expected to build iOS locally.
@@ -665,10 +595,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with: { flutter-version: "${{ env.FLUTTER_VERSION }}", channel: stable, cache: true }
       - run: flutter pub get
-      - run: |
-          flutter build web --release \
-            --dart-define=SUPABASE_URL=https://stub.supabase.co \
-            --dart-define=SUPABASE_ANON_KEY=stub
+      - run: flutter build web --release
       # No artifact upload — web is dev-only. Build runs purely as a parity gate.
 
   android-build:
@@ -681,10 +608,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with: { flutter-version: "${{ env.FLUTTER_VERSION }}", channel: stable, cache: true }
       - run: flutter pub get
-      - run: |
-          flutter build apk --debug \
-            --dart-define=SUPABASE_URL=https://stub.supabase.co \
-            --dart-define=SUPABASE_ANON_KEY=stub
+      - run: flutter build apk --debug
 
   ios-build:
     needs: analyze-test
@@ -694,13 +618,10 @@ jobs:
       - uses: subosito/flutter-action@v2
         with: { flutter-version: "${{ env.FLUTTER_VERSION }}", channel: stable, cache: true }
       - run: flutter pub get
-      - run: |
-          flutter build ios --no-codesign --debug \
-            --dart-define=SUPABASE_URL=https://stub.supabase.co \
-            --dart-define=SUPABASE_ANON_KEY=stub
+      - run: flutter build ios --no-codesign --debug
 ```
 
-Stub `--dart-define` values keep `Env.assertConfigured()` happy without exposing real Supabase credentials to PR builds (forks could otherwise read them via workflow logs).
+There are no `--dart-define` values in v1 builds — the app reads no env config. When the AWS backend lands, this section will reintroduce the relevant defines for that backend's API URL and any client-side config.
 
 #### 11b. `.github/workflows/release-android.yml`
 
@@ -744,9 +665,7 @@ jobs:
       - name: Build signed AAB
         run: |
           flutter build appbundle --release \
-            --build-number=${{ github.run_number }} \
-            --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
-            --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
+            --build-number=${{ github.run_number }}
 
       - name: Upload to Play Console (internal track)
         uses: r0adkll/upload-google-play@v1
@@ -834,9 +753,7 @@ jobs:
         run: |
           flutter build ipa --release \
             --build-number=${{ github.run_number }} \
-            --export-options-plist=ios/ExportOptions.plist \
-            --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
-            --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
+            --export-options-plist=ios/ExportOptions.plist
 
       - name: Upload to TestFlight
         env:
@@ -923,16 +840,15 @@ The default `widget_test.dart` from `flutter create` should be deleted or replac
 
 Restating PLAN.md §0:
 
-> **Deliverable:** App launches, shows a blank screen with correct theme, connects to Supabase.
+> **Deliverable:** App launches, shows a blank screen with correct theme, loads seed mock data.
 
 Extended for this plan to cover the dev loop and release pipeline:
 
 1. The smoke test in Step 13 passes.
 2. **WSL → Chrome** runs the app and renders the correct `bg` color in both light and dark mode.
 3. **Native parity** is proven by CI: web, Android (debug), and iOS (no-codesign) all compile on every PR.
-4. `Supabase.instance.client` is reachable from any widget without throwing (the connection is "configured," not "authenticated" — auth lands in Phase 1).
-5. `ci.yml` is green on a fresh PR from a clean branch.
-6. Merging to `main` produces a signed Android AAB on Play Console internal track and a signed iOS build in TestFlight, both reachable by a tester device.
+4. `ci.yml` is green on a fresh PR from a clean branch.
+5. Merging to `main` produces a signed Android AAB on Play Console internal track and a signed iOS build in TestFlight, both reachable by a tester device.
 
 ---
 
@@ -942,8 +858,8 @@ Reject scope-creep that touches any of these. They belong to later phases:
 
 | Tempted to add | Belongs to |
 |---|---|
-| Sign-in screen | Phase 1.5 |
-| `profiles` / `user_settings` tables, RLS, triggers | Phase 1.1–1.3 |
+| Sign-in screen | Phase 1 |
+| Profile + user-settings seed data and repositories | Phase 1 |
 | `Card` / `Chip` / `Field` widget translations | Phase 2 (when first consumed) |
 | `Ring` widget | Phase 6 |
 | Bottom tab bar, FAB, routing | Phase 7 |
@@ -970,17 +886,15 @@ The original outstanding questions were resolved with the human before implement
 
 4. **Flutter version — 3.24.5.** Pinned via `.fvmrc`, mirrored in `.github/workflows/ci.yml`'s `FLUTTER_VERSION` env, and matched in the `pubspec.yaml` `environment.flutter` constraint. Bump these three together when the version moves.
 
-5. **Supabase — one project, branching for dev/preview/prod.** A single Supabase project hosts all environments via Supabase branches. The local CLI (`supabase init`) lives in `supabase/` and points to whichever branch the developer has linked. No second cloud project is created for prod at GA; the production branch is promoted on the existing project.
+5. **No backend in v1.** Domain entities are seeded from JSON fixtures under `assets/mock_data/` and held in memory by repositories. A future phase introduces an AWS-hosted backend that replaces the mock layer; Phase 0 does not provision any cloud infrastructure.
 
-6. **Google OAuth — created by human before Phase 1.** The Google Cloud OAuth 2.0 web client (for Supabase), iOS client, and Android client will be provisioned outside this repo and the IDs handed off when Phase 1 §1.4 begins. Phase 0 does not need them.
+6. **Icon set — `phosphor_flutter`.** Added to `pubspec.yaml` in Step 3 at `^2.1.0`. No icons are rendered in Phase 0, but the dependency is locked so Phase 2+ can `import 'package:phosphor_flutter/phosphor_flutter.dart'` without a follow-up `pub get`.
 
-7. **Icon set — `phosphor_flutter`.** Added to `pubspec.yaml` in Step 3 at `^2.1.0`. No icons are rendered in Phase 0, but the dependency is locked so Phase 2+ can `import 'package:phosphor_flutter/phosphor_flutter.dart'` without a follow-up `pub get`.
+7. **Splash on `paper-50` — included in Phase 0.** `flutter_native_splash` is added as a dev_dependency in Step 3 and configured in the new Step 9.5 with `paper-50` light/dark colors. The full logo-mark splash still lands in Phase 9.4 — Phase 0 only neutralizes the white-flash launch.
 
-8. **Splash on `paper-50` — included in Phase 0.** `flutter_native_splash` is added as a dev_dependency in Step 3 and configured in the new Step 9.5 with `paper-50` light/dark colors. The full logo-mark splash still lands in Phase 9.4 — Phase 0 only neutralizes the white-flash launch.
+8. **Spacing tokens — plain `static const`.** `NSSpace` and `NSRadius` remain `abstract final class`es with `static const double` fields. They are not `ThemeExtension`s. The design system has no per-mode spacing variant.
 
-9. **Spacing tokens — plain `static const`.** `NSSpace` and `NSRadius` remain `abstract final class`es with `static const double` fields. They are not `ThemeExtension`s. The design system has no per-mode spacing variant.
-
-10. **Dark mode — `ThemeMode.system` in Phase 0.** Phase 0 ships OS-following dark mode. The dashboard header toggle (overrides for the session) lands in Phase 6 per PLAN.md §6.2. The persisted user preference lands in Phase 8 per §8.1.
+9. **Dark mode — `ThemeMode.system` in Phase 0.** Phase 0 ships OS-following dark mode. The dashboard header toggle (overrides for the session) lands in Phase 6 per PLAN.md §6.2. The persisted user preference lands in Phase 8 per §8.1.
 
 ---
 
@@ -1013,8 +927,6 @@ In **Settings → Secrets and variables → Actions**, populate:
 
 | Scope | Secret | Source |
 |---|---|---|
-| Repo | `SUPABASE_URL` | Supabase project settings → API |
-| Repo | `SUPABASE_ANON_KEY` | Supabase project settings → API |
 | `production-android` env | `ANDROID_KEYSTORE_BASE64` | `base64 -w 0 upload-keystore.jks` |
 | `production-android` env | `ANDROID_KEYSTORE_PASSWORD` | from keystore creation |
 | `production-android` env | `ANDROID_KEY_ALIAS` | from keystore creation (e.g. `upload`) |
@@ -1045,15 +957,14 @@ Stack the work into reviewable commits, each independently green:
 1. `chore(bootstrap): flutter create scaffold (ios/android/web)` — Step 1 + 2.
 2. `chore(deps): pin pubspec, add fonts and logo` — Step 3 + 4.
 3. `feat(theme): NS color, type, spacing, shadow tokens` — Step 5.
-4. `feat(env): main, app shell, Supabase init` — Step 6.
-5. `chore(supabase): init local config + env template` — Step 7.
-6. `chore(dev): WSL web target — index.html, manifest, dev script` — Step 7.5.
-7. `chore(platform): iOS 15.5 + Android minSdk 26 + signing scaffolding` — Step 8.
-8. `chore(lint): analysis_options + pre-commit` — Step 9 + 10.
-9. `chore(ux): native splash on paper-50` — Step 9.5.
-10. `ci: analyze, test, web/android/ios debug builds` — Step 11a.
-11. `ci: signed Android release → Play internal track` — Step 11b.
-12. `ci: signed iOS release → TestFlight` — Step 11c.
-13. `test(theme): NSTokens smoke test` — Step 13.
+4. `feat(app): main entry + MaterialApp shell` — Step 6.
+5. `chore(dev): WSL web target — index.html, manifest, dev script` — Step 7.5.
+6. `chore(platform): iOS 15.5 + Android minSdk 26 + signing scaffolding` — Step 8.
+7. `chore(lint): analysis_options + pre-commit` — Step 9 + 10.
+8. `chore(ux): native splash on paper-50` — Step 9.5.
+9. `ci: analyze, test, web/android/ios debug builds` — Step 11a.
+10. `ci: signed Android release → Play internal track` — Step 11b.
+11. `ci: signed iOS release → TestFlight` — Step 11c.
+12. `test(theme): NSTokens smoke test` — Step 13.
 
 Open one PR titled `Phase 0: bootstrap & infrastructure`. Reference `PLAN.md` Phase 0 in the description, link this plan file, and call out the §6 CI/CD prerequisites the human must complete in parallel. Phase 1 begins on a fresh branch off `main` post-merge — but only after the first successful TestFlight + Play internal build proves the pipeline end-to-end.

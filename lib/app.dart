@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'features/auth/auth_gate.dart';
 import 'theme/ns_theme.dart';
-import 'theme/ns_tokens.dart';
 
 class NutriStackApp extends StatelessWidget {
   const NutriStackApp({super.key});
@@ -13,20 +13,8 @@ class NutriStackApp extends StatelessWidget {
       theme: NSTheme.light(),
       darkTheme: NSTheme.dark(),
       themeMode: ThemeMode.system,
-      home: const _BootstrapHome(),
+      home: const AuthGate(),
       debugShowCheckedModeBanner: false,
-    );
-  }
-}
-
-class _BootstrapHome extends StatelessWidget {
-  const _BootstrapHome();
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: context.ns.bg,
-      body: const SizedBox.expand(),
     );
   }
 }

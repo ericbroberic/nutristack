@@ -6,7 +6,7 @@ April 2026
 
 # 1. Overview
 NutriStack is a mobile-first nutrition tracking application built around a three-tier content hierarchy — Foods, Meals, and Meal Plans — that lets users build reusable nutrition building blocks, compose them into recurring meals, and schedule those meals into weekly or date-ranged plans.
-The primary entry path for new Foods is live nutrition-label scanning: the user opens the camera, the app automatically detects a nutrition facts panel, extracts the values via on-device OCR, and pre-fills a review form. Manual entry is always available as a fallback. All data is scoped to the authenticated user via Google Sign-In.
+The primary entry path for new Foods is live nutrition-label scanning: the user opens the camera, the app automatically detects a nutrition facts panel, extracts the values via on-device OCR, and pre-fills a review form. Manual entry is always available as a fallback. All data is scoped to the authenticated user.
 ## 1.1 Problem Statement
 Users currently rely on multi-sheet spreadsheets to track nutrition. This approach has significant friction: every food item must be manually entered, serving size math is error-prone, and there is no lightweight way to see daily totals on a phone. The spreadsheet model works — but only because the user is willing to tolerate the manual overhead. A mobile app can preserve the mental model while removing the friction.
 ## 1.2 Goals
@@ -140,14 +140,14 @@ mg, optional
 
 All fields except Calories, Total Fat, Total Carbohydrate, Protein, Sodium, and the serving information are treated as nullable. The dashboard and meal totals gracefully skip missing fields — a Food with no potassium value simply does not contribute to the day's potassium total, rather than breaking the computation. If additional nutrients become relevant later (niacin, magnesium, omega-3, etc.), they will be added as real typed columns via a schema migration, not shoehorned into a catch-all JSON blob.
 ## 2.3 Entity Schemas
-The following schemas describe the logical shape of each entity. All user-owned tables carry a user_id column that is enforced at the database level via Supabase row-level security policies.
+The following schemas describe the logical shape of each entity. All user-owned entities carry a user-scoping field. The v1 implementation is in-memory with seeded JSON fixtures; the production backend will enforce per-user isolation server-side.
 ### User
 Field
 Type / Description
 id
 bigserial, primary key — the app's own stable integer ID
 auth_uid
-UUID, unique — Supabase auth.users.id, used to link to the auth system and drive row-level security
+UUID, unique — links the profile to its authenticated identity (used to drive per-user isolation in the production backend)
 google_sub
 Google's stable subject identifier from the Sign-In token
 email
@@ -363,52 +363,45 @@ The app is built with Flutter, targeting iOS and Android from a single Dart code
 Notable package choices:
 - camera — official Flutter plugin for the live camera preview.
 - google_mlkit_text_recognition — on-device OCR on both platforms, no API key required.
-- supabase_flutter — official Supabase client with built-in auth, Postgres, and realtime bindings.
-- google_sign_in — returns an ID token that is handed off to Supabase auth.
 ## 4.2 Authentication
-Google Sign-In is the sole authentication method in v1. The Flutter google_sign_in package obtains a Google ID token, which is exchanged with Supabase's signInWithIdToken flow. Supabase validates the token against Google's public keys, creates or resolves the user, and returns a session.
-- First sign-in creates a User row via a database trigger on auth.users.
-- Sign-out clears the local session. The server retains the user's data for re-login.
-- Account deletion is a settings action that cascades a delete across all user-scoped tables. This is a hard requirement for app store compliance.
-## 4.3 Backend: Supabase
-The backend is Supabase: Postgres for storage, built-in auth (with Google as an OAuth provider), row-level security for per-user isolation, and PostgREST-style client access from the Flutter app. No separate API server is required in v1 — the Flutter client talks directly to Supabase through its SDK, and row-level security enforces the access rules.
-### Row-level security model
-Every user-owned table carries a user_id column referencing the profiles table. The RLS policy on every such table is uniform: all CRUD operations are constrained to user_id = (the profile row whose auth_uid = auth.uid()). Because every tier — Foods, Meals, Meal Plans, Logs — is private to its owner, one policy pattern covers the entire schema.
-Because RLS is enforced at the database layer, a bug in the client cannot leak data across users — the database simply refuses the query.
-## 4.4 Key Tables
-A summary of the Postgres tables the Flutter client reads and writes directly:
+v1 ships with a mocked single-user session for local development — the sign-in screen produces a fake session immediately on tap. Real authentication arrives with the production backend (out of v1 scope).
+- Account deletion is a settings action that cascades a delete across all user-scoped data. This is a hard requirement for app store compliance and lands when the production backend lands.
+## 4.3 Backend
+v1 has no real backend. Domain entities are seeded from JSON fixtures under assets/mock_data/ and held in memory by repositories. The production backend (AWS-hosted) is out of v1 scope and tracked separately; when it lands it will replace the mock repositories without changing their public Dart surfaces, and will enforce per-user isolation server-side.
+## 4.4 Logical Entities
+The following table describes the logical shape of each entity that the Flutter client reads and writes. v1 only mocks profiles and user_settings; the rest are introduced phase-by-phase as the corresponding features ship.
 Table
 Scoping column
 Notes
 profiles
-auth_uid = auth.uid()
+scoped by auth_uid
 App-side user record; bigserial id as primary key
 user_settings
-user_id
+scoped by user_id
 One-to-one with profiles; holds daily nutrition targets
 foods
-user_id
+scoped by user_id
 Private to the owner
 meals
-user_id
+scoped by user_id
 Private
 meal_components
-via meals.user_id
-Child of meals; same RLS by parent
+inherits scope from meals
+Child of meals
 meal_plans
-user_id
+scoped by user_id
 Private
 meal_plan_slots
-via meal_plans.user_id
+inherits scope from meal_plans
 Child of meal_plans
 daily_logs
-user_id
+scoped by user_id
 One row per user per date
 log_entries
-via daily_logs.user_id
+inherits scope from daily_logs
 Stores a nutrition_snapshot JSON at log time
 ## 4.5 Connectivity Assumption
-The app requires network connectivity to read and write data. Supabase calls that fail due to connectivity surface a clear inline message and a retry affordance. Offline tolerance (local cache, write queue, conflict resolution) is out of scope for v1 and is listed in Section 6 as future work.
+v1 has no network calls — all data is mocked locally. When the production backend lands, calls that fail due to connectivity will surface a clear inline message and a retry affordance. Offline tolerance (local cache, write queue, conflict resolution) is out of scope for v1 and is listed in Section 6 as future work.
 # 5. Computed Nutrition Totals
 A central design principle: Meal and Meal Plan totals are never stored — they are computed from the leaves. This prevents the "I updated a food but the old meal total is stale" bug that plagues spreadsheet workflows. The one deliberate exception is historical log entries, which snapshot nutrition values at log time (Section 5.4).
 ## 5.1 Meal Totals
@@ -432,5 +425,5 @@ Items explicitly deferred from v1 but valuable enough to call out as likely next
 - Per-day dynamic targets — replace the single static daily goal with training-day / rest-day profiles, or a weekly cycling schedule.
 - Nutrition insights — weekly and monthly trend views drawn from the log history; micronutrient adequacy reports against DV benchmarks.
 # 7. Summary
-NutriStack translates a working but high-friction spreadsheet workflow into a Flutter mobile app. The three-tier hierarchy — Foods, Meals, Meal Plans — preserves the user's mental model while a live nutrition-label scanner eliminates the core data-entry bottleneck. Supabase provides auth, Postgres storage, and row-level security that enforces per-user data isolation at the database layer. Every Food, Meal, and Plan is private to its owner. Historical log entries snapshot their nutrition values so that later edits never rewrite the user's tracking history.
+NutriStack translates a working but high-friction spreadsheet workflow into a Flutter mobile app. The three-tier hierarchy — Foods, Meals, Meal Plans — preserves the user's mental model while a live nutrition-label scanner eliminates the core data-entry bottleneck. Every Food, Meal, and Plan is private to its owner; v1 enforces this only by being a single-user mock, with server-side enforcement to follow when the production backend ships. Historical log entries snapshot their nutrition values so that later edits never rewrite the user's tracking history.
 The v1 scope is intentionally focused: scan, build, schedule, and see today. No barcodes, no external nutrition databases, no imports or exports, no offline support — each of those was deliberately excluded so the core loop can be built, shipped, and validated first.

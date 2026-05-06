@@ -18,10 +18,12 @@ ios/Flutter/flutter_export_environment.sh
 upload-keystore.jks
 android/key.properties
 
-# Secrets
-.env
-.env.json
+# Coverage
 coverage/
+
+# Local credentials / scratch (never commit)
+client_secret_*.json
+*.apps.googleusercontent.com.plist
 
 # Flutter / Pub
 pubspec.lock.bak
