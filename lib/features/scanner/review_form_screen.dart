@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../data/models/food.dart';
 import '../foods/food_form_screen.dart';
 import 'models/parse_result.dart';
 
@@ -7,9 +8,14 @@ import 'models/parse_result.dart';
 /// Reuses `FoodFormScreen.scan(...)` so the same field grid + validator
 /// drives both manual entry and post-scan review.
 class ReviewFormScreen extends StatelessWidget {
-  const ReviewFormScreen({super.key, required this.parseResult});
+  const ReviewFormScreen({
+    super.key,
+    required this.parseResult,
+    this.onFoodCreated,
+  });
 
   final ParseResult parseResult;
+  final void Function(Food created)? onFoodCreated;
 
   @override
   Widget build(BuildContext context) {
@@ -23,6 +29,7 @@ class ReviewFormScreen extends StatelessWidget {
       prefill: Map<String, String>.from(parseResult.fields),
       lowConfidenceFields: lowConfidence,
       ocrConfidence: parseResult.overallConfidence,
+      onFoodCreated: onFoodCreated,
     );
   }
 }

@@ -8,7 +8,7 @@ import '../../theme/ns_tokens.dart';
 import 'widgets/ns_field.dart';
 
 class FoodFormScreen extends ConsumerStatefulWidget {
-  const FoodFormScreen.create({super.key})
+  const FoodFormScreen.create({super.key, this.onFoodCreated})
       : existing = null,
         scanPrefill = null,
         scanLowConfidenceFields = null,
@@ -18,17 +18,23 @@ class FoodFormScreen extends ConsumerStatefulWidget {
       : existing = food,
         scanPrefill = null,
         scanLowConfidenceFields = null,
-        scanOcrConfidence = null;
+        scanOcrConfidence = null,
+        onFoodCreated = null;
 
   /// Pre-fill the form from a scan result. Saves with `source = scanLabel`
   /// and the supplied `ocrConfidence`. Fields listed in
   /// `lowConfidenceFields` start with the "Low OCR confidence" error
   /// surfaced inline; the error clears when the user edits the field.
+  ///
+  /// `onFoodCreated` is fired synchronously after `repo.create` and before
+  /// the screen pops — used by the meal builder's "scan and add" path so
+  /// the new Food's id can be appended as a meal component.
   const FoodFormScreen.scan({
     super.key,
     required Map<String, String> prefill,
     required Set<String> lowConfidenceFields,
     required double ocrConfidence,
+    this.onFoodCreated,
   })  : existing = null,
         scanPrefill = prefill,
         scanLowConfidenceFields = lowConfidenceFields,
@@ -38,6 +44,7 @@ class FoodFormScreen extends ConsumerStatefulWidget {
   final Map<String, String>? scanPrefill;
   final Set<String>? scanLowConfidenceFields;
   final double? scanOcrConfidence;
+  final void Function(Food created)? onFoodCreated;
 
   bool get isReview => scanPrefill != null;
 
@@ -292,7 +299,8 @@ class _FoodFormScreenState extends ConsumerState<FoodFormScreen> {
     if (_isEdit()) {
       await repo.update(draftBase);
     } else {
-      await repo.create(draftBase);
+      final created = await repo.create(draftBase);
+      widget.onFoodCreated?.call(created);
     }
     if (!mounted) return;
     // Single pop covers both modes: in review mode the scanner used

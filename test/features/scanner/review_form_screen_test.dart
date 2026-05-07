@@ -202,6 +202,46 @@ void main() {
   });
 
   testWidgets(
+      'Save invokes onFoodCreated with the created Food when the callback '
+      'is set, then pops', (tester) async {
+    final repo = makeRepo(
+      clock: () => DateTime.parse('2026-05-06T00:00:00.000Z'),
+    );
+    Food? captured;
+    await tester.pumpWidget(
+      wrapApp(
+        child: Builder(
+          builder: (ctx) => Scaffold(
+            body: ElevatedButton(
+              onPressed: () => Navigator.of(ctx).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => ReviewFormScreen(
+                    parseResult: _result(),
+                    onFoodCreated: (f) => captured = f,
+                  ),
+                ),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+        repo: repo,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(captured, isNotNull);
+    expect(captured!.name, 'Greek Yogurt');
+    expect(captured!.source, FoodSource.scanLabel);
+    expect(find.byType(ReviewFormScreen), findsNothing);
+  });
+
+  testWidgets(
       'validation still applies — clearing a required prefilled field then '
       'tapping Save shows "Required" and does not call repo.create',
       (tester) async {

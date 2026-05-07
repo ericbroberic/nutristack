@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../../data/models/food.dart';
 import '../../theme/ns_tokens.dart';
 import '../foods/food_form_screen.dart';
 import 'review_form_screen.dart';
@@ -9,7 +10,12 @@ import 'scanner_controller.dart';
 import 'widgets/detection_frame.dart';
 
 class ScannerScreen extends ConsumerStatefulWidget {
-  const ScannerScreen({super.key});
+  const ScannerScreen({super.key, this.onFoodCreated});
+
+  /// Optional callback fired synchronously after the post-scan save (or the
+  /// manual fallback save) and before the screen pops. The meal builder
+  /// uses this to append a new component referencing the new Food.
+  final void Function(Food created)? onFoodCreated;
 
   @override
   ConsumerState<ScannerScreen> createState() => _ScannerScreenState();
@@ -44,7 +50,10 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
         final captured = next.stage as Captured;
         Navigator.of(context).pushReplacement(
           MaterialPageRoute<void>(
-            builder: (_) => ReviewFormScreen(parseResult: captured.result),
+            builder: (_) => ReviewFormScreen(
+              parseResult: captured.result,
+              onFoodCreated: widget.onFoodCreated,
+            ),
           ),
         );
       }
@@ -100,7 +109,9 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
               onManual: () {
                 Navigator.of(context).pushReplacement(
                   MaterialPageRoute<void>(
-                    builder: (_) => const FoodFormScreen.create(),
+                    builder: (_) => FoodFormScreen.create(
+                      onFoodCreated: widget.onFoodCreated,
+                    ),
                   ),
                 );
               },

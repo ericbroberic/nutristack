@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/auth/auth_controller.dart';
 import '../../theme/ns_tokens.dart';
 import '../foods/foods_list_screen.dart';
+import '../meals/meals_list_screen.dart';
 
 class EmptyDashboardScreen extends ConsumerWidget {
   const EmptyDashboardScreen({super.key});
@@ -40,6 +41,35 @@ class EmptyDashboardScreen extends ConsumerWidget {
                 },
                 child: const Text(
                   'View foods',
+                  style: TextStyle(
+                    fontFamily: 'InterTight',
+                    fontSize: 15,
+                    fontVariations: [FontVariation('wght', 600)],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: ns.brand,
+                  foregroundColor: ns.fgOnBrand,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 14,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const MealsListScreen(),
+                    ),
+                  );
+                },
+                child: const Text(
+                  'View meals',
                   style: TextStyle(
                     fontFamily: 'InterTight',
                     fontSize: 15,

@@ -45,6 +45,7 @@ class NSTokens extends ThemeExtension<NSTokens> {
     required this.chipFiberBg,
     required this.chipFiberFg,
     required this.shadows,
+    required this.shadows3,
     required this.fabShadow,
     required this.isDark,
   });
@@ -92,6 +93,7 @@ class NSTokens extends ThemeExtension<NSTokens> {
       chipFiberBg: p.chipFiberBg,
       chipFiberFg: p.chipFiberFg,
       shadows: NSShadows.level2Light,
+      shadows3: NSShadows.level3Light,
       fabShadow: NSShadows.fabLight,
       isDark: false,
     );
@@ -140,6 +142,7 @@ class NSTokens extends ThemeExtension<NSTokens> {
       chipFiberBg: p.chipFiberBg,
       chipFiberFg: p.chipFiberFg,
       shadows: NSShadows.level2Dark,
+      shadows3: NSShadows.level3Dark,
       fabShadow: NSShadows.fabDark,
       isDark: true,
     );
@@ -195,6 +198,7 @@ class NSTokens extends ThemeExtension<NSTokens> {
   final Color chipFiberFg;
 
   final List<BoxShadow> shadows;
+  final List<BoxShadow> shadows3;
   final List<BoxShadow> fabShadow;
 
   final bool isDark;
@@ -241,6 +245,7 @@ class NSTokens extends ThemeExtension<NSTokens> {
     Color? chipFiberBg,
     Color? chipFiberFg,
     List<BoxShadow>? shadows,
+    List<BoxShadow>? shadows3,
     List<BoxShadow>? fabShadow,
     bool? isDark,
   }) {
@@ -285,6 +290,7 @@ class NSTokens extends ThemeExtension<NSTokens> {
       chipFiberBg: chipFiberBg ?? this.chipFiberBg,
       chipFiberFg: chipFiberFg ?? this.chipFiberFg,
       shadows: shadows ?? this.shadows,
+      shadows3: shadows3 ?? this.shadows3,
       fabShadow: fabShadow ?? this.fabShadow,
       isDark: isDark ?? this.isDark,
     );
