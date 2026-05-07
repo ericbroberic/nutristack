@@ -8,10 +8,38 @@ import '../../theme/ns_tokens.dart';
 import 'widgets/ns_field.dart';
 
 class FoodFormScreen extends ConsumerStatefulWidget {
-  const FoodFormScreen.create({super.key}) : existing = null;
-  const FoodFormScreen.edit(Food food, {super.key}) : existing = food;
+  const FoodFormScreen.create({super.key})
+      : existing = null,
+        scanPrefill = null,
+        scanLowConfidenceFields = null,
+        scanOcrConfidence = null;
+
+  const FoodFormScreen.edit(Food food, {super.key})
+      : existing = food,
+        scanPrefill = null,
+        scanLowConfidenceFields = null,
+        scanOcrConfidence = null;
+
+  /// Pre-fill the form from a scan result. Saves with `source = scanLabel`
+  /// and the supplied `ocrConfidence`. Fields listed in
+  /// `lowConfidenceFields` start with the "Low OCR confidence" error
+  /// surfaced inline; the error clears when the user edits the field.
+  const FoodFormScreen.scan({
+    super.key,
+    required Map<String, String> prefill,
+    required Set<String> lowConfidenceFields,
+    required double ocrConfidence,
+  })  : existing = null,
+        scanPrefill = prefill,
+        scanLowConfidenceFields = lowConfidenceFields,
+        scanOcrConfidence = ocrConfidence;
 
   final Food? existing;
+  final Map<String, String>? scanPrefill;
+  final Set<String>? scanLowConfidenceFields;
+  final double? scanOcrConfidence;
+
+  bool get isReview => scanPrefill != null;
 
   @override
   ConsumerState<FoodFormScreen> createState() => _FoodFormScreenState();
@@ -19,11 +47,17 @@ class FoodFormScreen extends ConsumerStatefulWidget {
 
 class _FoodFormScreenState extends ConsumerState<FoodFormScreen> {
   late final Map<String, TextEditingController> _controllers;
+  // Hard validation errors (Required, Must be a number ≥ 0) — block Save.
   final Map<String, String?> _errors = {};
+  // Soft inline hints (Low OCR confidence) — display only, don't block Save.
+  final Map<String, String> _hints = {};
+  final Set<String> _dismissedLowConfidence = <String>{};
   final ScrollController _scroll = ScrollController();
   final Map<String, GlobalKey> _fieldKeys = {};
 
   static const _userIdFallback = 1;
+  static const _lowConfidenceMessage =
+      'Low OCR confidence · check the label';
 
   // Field IDs
   static const fName = 'name';
@@ -88,10 +122,29 @@ class _FoodFormScreenState extends ConsumerState<FoodFormScreen> {
     super.initState();
     _controllers = {};
     for (final id in _allIds) {
-      _controllers[id] = TextEditingController(text: _initial(id));
+      final ctrl = TextEditingController(text: _initial(id));
+      _controllers[id] = ctrl;
       _fieldKeys[id] = GlobalKey();
+      ctrl.addListener(() => _onFieldEdited(id));
+    }
+    final lowConfFields = widget.scanLowConfidenceFields;
+    if (lowConfFields != null) {
+      for (final id in lowConfFields) {
+        if (_allIds.contains(id)) {
+          _hints[id] = _lowConfidenceMessage;
+        }
+      }
     }
   }
+
+  void _onFieldEdited(String id) {
+    if (_hints.containsKey(id) && !_dismissedLowConfidence.contains(id)) {
+      _dismissedLowConfidence.add(id);
+      setState(() => _hints.remove(id));
+    }
+  }
+
+  String? _displayedError(String id) => _errors[id] ?? _hints[id];
 
   @override
   void dispose() {
@@ -134,11 +187,17 @@ class _FoodFormScreenState extends ConsumerState<FoodFormScreen> {
 
   String _initial(String id) {
     final f = widget.existing;
-    if (f == null) return '';
-    final j = f.toJson();
-    final v = j[id];
-    if (v == null) return '';
-    return v.toString();
+    if (f != null) {
+      final j = f.toJson();
+      final v = j[id];
+      if (v == null) return '';
+      return v.toString();
+    }
+    final prefill = widget.scanPrefill;
+    if (prefill != null) {
+      return prefill[id] ?? '';
+    }
+    return '';
   }
 
   bool _isEdit() => widget.existing != null;
@@ -222,8 +281,10 @@ class _FoodFormScreenState extends ConsumerState<FoodFormScreen> {
       ironMg: _readNum(fIron),
       vitaminAMcg: _readNum(fVitaminA),
       vitaminCMg: _readNum(fVitaminC),
-      source: widget.existing?.source ?? FoodSource.manual,
-      ocrConfidence: widget.existing?.ocrConfidence,
+      source: widget.existing?.source ??
+          (widget.isReview ? FoodSource.scanLabel : FoodSource.manual),
+      ocrConfidence:
+          widget.existing?.ocrConfidence ?? widget.scanOcrConfidence,
       createdAt: widget.existing?.createdAt ?? now,
       updatedAt: now,
     );
@@ -234,6 +295,10 @@ class _FoodFormScreenState extends ConsumerState<FoodFormScreen> {
       await repo.create(draftBase);
     }
     if (!mounted) return;
+    // Single pop covers both modes: in review mode the scanner used
+    // `pushReplacement` (so the stack is [Foods, ReviewForm]); in manual mode
+    // the form was pushed once on top of Foods. Either way, pop returns the
+    // user to the Foods list with the new row visible.
     Navigator.of(context).pop();
   }
 
@@ -257,6 +322,9 @@ class _FoodFormScreenState extends ConsumerState<FoodFormScreen> {
   Widget build(BuildContext context) {
     final ns = context.ns;
     final isEdit = _isEdit();
+    final isReview = widget.isReview;
+    final title =
+        isReview ? 'Review scan' : (isEdit ? 'Edit food' : 'Add food');
     return Scaffold(
       backgroundColor: ns.bg,
       appBar: AppBar(
@@ -265,14 +333,16 @@ class _FoodFormScreenState extends ConsumerState<FoodFormScreen> {
         scrolledUnderElevation: 0,
         leading: IconButton(
           icon: Icon(
-            PhosphorIconsRegular.arrowLeft,
+            isReview
+                ? PhosphorIconsRegular.x
+                : PhosphorIconsRegular.arrowLeft,
             size: 22,
             color: ns.fg1,
           ),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
-          isEdit ? 'Edit food' : 'Add food',
+          title,
           style: TextStyle(
             fontFamily: 'InterTight',
             fontSize: 16,
@@ -305,6 +375,10 @@ class _FoodFormScreenState extends ConsumerState<FoodFormScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+            if (isReview && widget.scanOcrConfidence != null) ...[
+              _ScanChip(confidence: widget.scanOcrConfidence!),
+              const SizedBox(height: 14),
+            ],
             _section('Basic', [
               _field(fName, label: 'Name', placeholder: 'e.g., Whole Milk'),
               const SizedBox(height: 12),
@@ -537,7 +611,46 @@ class _FoodFormScreenState extends ConsumerState<FoodFormScreen> {
         numeric: numeric,
         unit: unit,
         controller: _controllers[id],
-        error: _errors[id],
+        error: _displayedError(id),
+      ),
+    );
+  }
+}
+
+class _ScanChip extends StatelessWidget {
+  const _ScanChip({required this.confidence});
+  final double confidence;
+
+  @override
+  Widget build(BuildContext context) {
+    final ns = context.ns;
+    // Cap at 99% so we never claim 100% certainty (plan §10 row 4).
+    final pct = (confidence * 100).round().clamp(0, 99);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: ns.accentSoft,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            PhosphorIconsRegular.camera,
+            size: 12,
+            color: ns.accentHover,
+          ),
+          const SizedBox(width: 6),
+          Text(
+            'Scanned · $pct% confidence',
+            style: TextStyle(
+              fontFamily: 'InterTight',
+              fontSize: 12.5,
+              fontVariations: const [FontVariation('wght', 600)],
+              color: ns.accentHover,
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -4,6 +4,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../data/models/food.dart';
 import '../../theme/ns_tokens.dart';
+import '../scanner/scanner_screen.dart';
 import 'food_detail_screen.dart';
 import 'food_form_screen.dart';
 import 'foods_controller.dart';
@@ -165,6 +166,16 @@ class _FoodsListScreenState extends ConsumerState<FoodsListScreen> {
   Future<void> _openSheet(BuildContext context) {
     return AddFoodSheet.show(
       context,
+      scanEnabled: true,
+      onScan: () {
+        Navigator.of(context).pop();
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            fullscreenDialog: true,
+            builder: (_) => const ScannerScreen(),
+          ),
+        );
+      },
       onManual: () {
         Navigator.of(context).pop();
         Navigator.of(context).push(

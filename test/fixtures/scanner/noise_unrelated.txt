@@ -1,0 +1,17 @@
+Whole Foods Market
+123 Main Street
+04/26/2026   14:32
+
+ITEM                       PRICE
+Bananas (organic)           1.29
+Almond milk, 32oz           4.99
+Greek yogurt, 32oz          5.49
+Sourdough bread             4.25
+Salmon fillet               12.99
+
+SUBTOTAL                   28.01
+TAX                         2.10
+TOTAL                      30.11
+
+Thank you for shopping with us!
+Visit us online at example.com

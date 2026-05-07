@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nutristack/features/foods/food_form_screen.dart';
 import 'package:nutristack/features/foods/foods_list_screen.dart';
 import 'package:nutristack/features/foods/widgets/add_food_sheet.dart';
+import 'package:nutristack/features/scanner/scanner_screen.dart';
 
 import '_helpers.dart';
 
@@ -117,9 +118,11 @@ void main() {
     expect(find.text('Add food'), findsOneWidget); // form header
   });
 
-  testWidgets('"Scan a label" row is disabled in Phase 2', (tester) async {
+  testWidgets('tapping "Scan a label" pushes ScannerScreen', (tester) async {
     final repo = makeRepo();
-    await tester.pumpWidget(wrapApp(child: const FoodsListScreen(), repo: repo));
+    await tester.pumpWidget(
+      wrapApp(child: const FoodsListScreen(), repo: repo),
+    );
     await tester.pumpAndSettle();
 
     final fab = find.byWidgetPredicate(
@@ -128,28 +131,19 @@ void main() {
     await tester.tap(fab.first);
     await tester.pumpAndSettle();
 
-    // The scan row is rendered inside an Opacity(0.4) wrapper and an
-    // IgnorePointer — verify the disabled-only IgnorePointer is present.
+    // The row is enabled in Phase 3 — no Opacity(0.4) wrapper.
     final scanText = find.text('Scan a label');
     expect(scanText, findsOneWidget);
     final ignoring = find.ancestor(
       of: scanText,
-      matching: find.byWidgetPredicate(
-        (w) => w is IgnorePointer && w.ignoring,
-      ),
+      matching:
+          find.byWidgetPredicate((w) => w is IgnorePointer && w.ignoring),
     );
-    expect(ignoring, findsOneWidget);
-    final opacity = find.ancestor(
-      of: scanText,
-      matching: find.byType(Opacity),
-    );
-    expect(opacity, findsOneWidget);
-    final opacityWidget = tester.widget<Opacity>(opacity);
-    expect(opacityWidget.opacity, 0.4);
+    expect(ignoring, findsNothing);
 
-    // Tapping should be a no-op — the form screen should not appear.
-    await tester.tap(scanText, warnIfMissed: false);
-    await tester.pumpAndSettle();
-    expect(find.byType(FoodFormScreen), findsNothing);
+    await tester.tap(scanText);
+    await tester.pump(); // sheet pops + scanner pushes
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(ScannerScreen), findsOneWidget);
   });
 }
